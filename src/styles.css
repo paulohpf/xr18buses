@@ -17,3 +17,6 @@ p { line-height: 1.5; color: #d1d5db; }
 .dot { display: inline-block; width: .65rem; height: .65rem; margin-right: .5rem; border-radius: 50%; background: #fbbf24; }
 .dot.online { background: #34d399; }
 .dot.offline { background: #f87171; }
+button { border: 1px solid #5eead4; border-radius: .5rem; background: transparent; color: #ccfbf1; padding: .7rem 1rem; font: inherit; cursor: pointer; }
+button:disabled { opacity: .6; cursor: wait; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

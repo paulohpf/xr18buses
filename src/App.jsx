@@ -3,31 +3,46 @@ import { useEffect, useState } from 'react';
 export default function App() {
   const [server, setServer] = useState('checking');
   const [mixer, setMixer] = useState(null);
+  const [refresh, setRefresh] = useState(0);
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
+    let timer;
+    let active = true;
 
-    fetch('/api/mixer/status', { signal: controller.signal, cache: 'no-store' })
-      .then((response) => {
-        if (!response.ok) throw new Error('Estado da mesa indisponível');
-        return response.json();
-      })
-      .then((data) => setMixer(data.status))
-      .catch((error) => {
-        if (error.name !== 'AbortError') setMixer('unknown');
-      });
-
-    fetch('/api/health', { signal: controller.signal, cache: 'no-store' })
-      .then((response) => {
+    async function checkStatus() {
+      setChecking(true);
+      const timeout = setTimeout(() => controller.abort(), 5000);
+      try {
+        const response = await fetch('/api/mixer/status', {
+          signal: controller.signal,
+          cache: 'no-store',
+        });
         if (!response.ok) throw new Error('Servidor indisponível');
+        const data = await response.json();
+        if (!active) return;
         setServer('online');
-      })
-      .catch((error) => {
-        if (error.name !== 'AbortError') setServer('offline');
-      });
+        setMixer(data.status);
+      } catch {
+        if (!active) return;
+        setServer('offline');
+        setMixer('unknown');
+      } finally {
+        clearTimeout(timeout);
+        if (active) setChecking(false);
+      }
+    }
 
-    return () => controller.abort();
-  }, []);
+    checkStatus();
+    timer = setTimeout(() => setRefresh((value) => value + 1), 10000);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [refresh]);
 
   const status = {
     checking: 'Verificando servidor',
@@ -51,6 +66,9 @@ export default function App() {
           not_configured: 'endereço não configurado',
           unknown: 'estado indisponível',
         }[mixer] || 'verificando'}</p>
+        <button type="button" onClick={() => setRefresh((value) => value + 1)} disabled={checking}>
+          {checking ? 'Verificando...' : 'Verificar novamente'}
+        </button>
       </section>
       <section className="card" aria-labelledby="next-title">
         <h2 id="next-title">Em desenvolvimento</h2>

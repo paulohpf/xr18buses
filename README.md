@@ -17,7 +17,7 @@ Configure o endereço da mesa no arquivo `.env` na raiz do projeto, usando `.env
 XR18_HOST=192.168.10.20
 ```
 
-Substitua pelo IP ou nome DNS real da XR18 e reinicie o servidor após alterar o arquivo. O `.env` não é versionado. Ao abrir a página, o servidor envia uma consulta OSC `/info` por UDP na porta 10024 e informa se recebeu resposta em até dois segundos. Essa consulta é somente de leitura; a validação com a mesa física ainda é necessária. Recarregue a página para consultar novamente.
+Substitua pelo IP ou nome DNS real da XR18 e reinicie o servidor após alterar o arquivo. O `.env` não é versionado. Ao abrir a página, o servidor envia uma consulta OSC `/info` por UDP na porta 10024 e informa se recebeu resposta em até dois segundos. A verificação é repetida a cada dez segundos enquanto a página estiver aberta; também é possível solicitá-la pelo botão **Verificar novamente**. Essa consulta é somente de leitura; a validação com a mesa física ainda é necessária.
 
 ```bash
 npm test

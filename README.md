@@ -1,5 +1,31 @@
 # XR18 Buses — Aplicação de retorno de palco
 
+## Primeiros passos de desenvolvimento
+
+O repositório contém uma base inicial React/Vite e Node.js/Express. É necessário Node.js 20 ou superior e npm:
+
+```bash
+npm install
+npm run dev
+```
+
+Acesse o endereço local informado pelo Vite. O frontend encaminha `/api` ao backend local na porta 3000. Para executar o teste inicial e gerar a versão de frontend:
+
+Configure o endereço da mesa no arquivo `.env` na raiz do projeto, usando `.env.example` como referência:
+
+```dotenv
+XR18_HOST=192.168.10.20
+```
+
+Substitua pelo IP ou nome DNS real da XR18 e reinicie o servidor após alterar o arquivo. O `.env` não é versionado. A presença do endereço indica apenas que ele foi configurado: a comunicação com a mesa ainda não é verificada nem implementada.
+
+```bash
+npm test
+npm run build
+```
+
+Esta é apenas uma base de desenvolvimento: **não há autenticação, criptografia de configuração, PWA ou conexão com a XR18 implementadas**. Não exponha o serviço à internet ou a redes não confiáveis. `npm start` inicia somente a API, em `127.0.0.1:3000` por padrão; a entrega do frontend em produção ainda não foi implementada.
+
 **Documento de proposta do MVP**  
 **Versão:** 0.1  
 **Status:** Para revisão

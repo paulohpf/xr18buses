@@ -22,5 +22,10 @@ button:disabled { opacity: .6; cursor: wait; }
 button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 select { background: #111827; color: #f3f4f6; border: 1px solid #6b7280; border-radius: .5rem; padding: .7rem; font: inherit; }
 .channels { list-style: none; margin: 1rem 0; padding: 0; }
-.channels li { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid #374151; padding: .7rem 0; }
+.channels li { border-top: 1px solid #374151; padding: .7rem 0; }
+.channel-heading, .channel-controls { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.channel-controls { margin-top: .5rem; }
+.channel-controls input { flex: 1; min-width: 0; accent-color: #5eead4; }
+.channel-controls span { min-width: 3rem; text-align: right; }
+.color-marker { display: inline-block; width: .8rem; height: .8rem; margin-right: .5rem; border: 1px solid #9ca3af; border-radius: .2rem; vertical-align: middle; }
 .hint { font-size: .85rem; color: #9ca3af; }

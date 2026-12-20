@@ -21,20 +21,32 @@ Substitua pelo IP ou nome DNS real da XR18 e reinicie o servidor após alterar o
 
 A tela também consulta, sob demanda, os valores normalizados dos envios dos canais 1 a 18 para o bus selecionado. Valores ausentes são mostrados como sem resposta, nunca como zero. A porcentagem representa o valor normalizado do protocolo, não decibéis; o mapeamento e as respostas devem ser validados na XR18 física antes de uso operacional.
 
+Nomes e cores são consultados diretamente na mesa ao abrir a tela e ao selecionar **Atualizar dados**; não são recuperados do arquivo de configuração. Informações sem resposta são indicadas como indisponíveis, e nomes vazios como não definidos. As cores invertidas são apresentadas com a mesma cor básica, sem reproduzir a inversão do visor. As entradas 17 e 18 compartilham o nome e a cor do retorno auxiliar estéreo. Os endereços e o mapeamento, inclusive os níveis dessas entradas, ainda precisam ser validados na XR18 física.
+
+Para atualizar nomes, cores e níveis após uma alteração feita em outro controlador, use **Atualizar dados**. Não há sincronização automática entre clientes. Se uma resposta estiver ausente, verifique `XR18_HOST`, a conectividade UDP na porta 10024 e a configuração da mesa; tente novamente após corrigir o problema. A ausência de resposta não significa que o nome ou o nível esteja vazio ou zerado.
+
 ```bash
 npm test
 npm run build
 ```
 
-Esta é apenas uma base de desenvolvimento: **não há autenticação nem controle dos retornos implementados**. Não exponha o serviço à internet ou a redes não confiáveis. Após `npm run build`, `npm start` serve a interface gerada e a API em `127.0.0.1:3000` por padrão.
+Esta é apenas uma base de desenvolvimento: **não há autenticação**. Não exponha o serviço à internet ou a redes não confiáveis. Após `npm run build`, `npm start` serve a interface gerada e a API em `127.0.0.1:3000` por padrão.
+
+### Ajuste experimental dos retornos
+
+Os ajustes ficam desativados por padrão. Para testes controlados, configure `XR18_WRITES_ENABLED=true` no `.env` e reinicie o servidor. **Não há autenticação:** qualquer pessoa com acesso à API poderá alterar os níveis; mantenha o serviço isolado e não o exponha à internet. A configuração deve ser usada somente após avaliar os riscos para músicos e equipamentos.
+
+Selecione o bus e ajuste o controle de um canal que tenha respondido. O nível é enviado automaticamente após uma breve pausa no movimento; durante a consulta seguinte, os controles ficam temporariamente indisponíveis. O servidor envia o nível normalizado por OSC e consulta o mesmo endereço em seguida. A leitura é apenas uma observação posterior, não uma confirmação confiável de que o comando foi aplicado ou permanecerá aplicado; outros controladores podem alterar o valor. Se não houver resposta ou ocorrer erro, o resultado é incerto: o comando pode ter sido aplicado. Confira a mesa antes de tentar novamente. O mapeamento OSC, os canais e a escala ainda precisam ser validados na XR18 física, inicialmente em condições seguras e com volumes baixos. A atualização automática entre usuários ainda não foi implementada.
+
+Para voltar ao modo somente leitura, remova `XR18_WRITES_ENABLED` ou defina `XR18_WRITES_ENABLED=false` e reinicie o servidor. A escrita só é ativada com o valor exato `true`. Canais sem leitura de nível não permitem ajuste pela interface.
 
 O frontend inclui uma base PWA com manifesto e aviso offline. O service worker é registrado apenas no build de produção e não armazena respostas da API nem níveis da mesa. A instalação depende do navegador, de HTTPS (ou localhost) e de validar os requisitos de ícones e distribuição em cada plataforma; ainda não foi testada em dispositivos.
 
-### Nomes e buses em arquivo criptografado
+### Buses habilitados em arquivo criptografado
 
-Sem configuração adicional, são usados nomes genéricos para os 18 canais e os seis buses são habilitados. Para personalizar:
+Sem configuração adicional, os seis buses são habilitados. O arquivo permite desabilitar buses, mas **não é fonte de nomes nem cores**: nomes nele existentes são ignorados pela interface. Para configurar os buses habilitados:
 
-1. Crie a pasta `config` e copie `config.example.json` para `config/layout.json`. Edite os nomes e, se necessário, defina `"enabled": false` nos buses que não devem aparecer. Itens omitidos mantêm o padrão.
+1. Crie a pasta `config` e copie `config.example.json` para `config/layout.json`. Defina `"enabled": false` nos buses que não devem aparecer. Itens omitidos mantêm o padrão. O formato legado ainda exige um campo `name` nos itens informados, mas seu valor não é exibido.
 2. Gere uma chave aleatória de 32 bytes com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` e coloque-a em `XR18_CONFIG_KEY` no `.env` ou no ambiente do serviço. Proteja a saída exibida no terminal.
 3. Execute `npm run config:encrypt -- config/layout.json config/layout.enc`. O comando não sobrescreve arquivos existentes.
 4. Defina `XR18_CONFIG_FILE=config/layout.enc` no `.env` e reinicie o servidor a partir da raiz do projeto.

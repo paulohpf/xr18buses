@@ -72,10 +72,6 @@ export default function App() {
         </button>
       </section>
       <BusLevels />
-      <section className="card" aria-labelledby="next-title">
-        <h2 id="next-title">Em desenvolvimento</h2>
-        <p>Os controles de retorno estarão disponíveis após a implementação da autenticação e da conexão com a mesa.</p>
-      </section>
     </main>
   );
 }

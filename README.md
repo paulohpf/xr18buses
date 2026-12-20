@@ -17,14 +17,14 @@ Configure o endereço da mesa no arquivo `.env` na raiz do projeto, usando `.env
 XR18_HOST=192.168.10.20
 ```
 
-Substitua pelo IP ou nome DNS real da XR18 e reinicie o servidor após alterar o arquivo. O `.env` não é versionado. A presença do endereço indica apenas que ele foi configurado: a comunicação com a mesa ainda não é verificada nem implementada.
+Substitua pelo IP ou nome DNS real da XR18 e reinicie o servidor após alterar o arquivo. O `.env` não é versionado. Ao abrir a página, o servidor envia uma consulta OSC `/info` por UDP na porta 10024 e informa se recebeu resposta em até dois segundos. Essa consulta é somente de leitura; a validação com a mesa física ainda é necessária. Recarregue a página para consultar novamente.
 
 ```bash
 npm test
 npm run build
 ```
 
-Esta é apenas uma base de desenvolvimento: **não há autenticação, criptografia de configuração, PWA ou conexão com a XR18 implementadas**. Não exponha o serviço à internet ou a redes não confiáveis. `npm start` inicia somente a API, em `127.0.0.1:3000` por padrão; a entrega do frontend em produção ainda não foi implementada.
+Esta é apenas uma base de desenvolvimento: **não há autenticação, criptografia de configuração, PWA ou controle dos retornos implementados**. Não exponha o serviço à internet ou a redes não confiáveis. `npm start` inicia somente a API, em `127.0.0.1:3000` por padrão; a entrega do frontend em produção ainda não foi implementada.
 
 **Documento de proposta do MVP**  
 **Versão:** 0.1  

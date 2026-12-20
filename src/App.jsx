@@ -7,13 +7,19 @@ export default function App() {
   useEffect(() => {
     const controller = new AbortController();
 
+    fetch('/api/mixer/status', { signal: controller.signal, cache: 'no-store' })
+      .then((response) => {
+        if (!response.ok) throw new Error('Estado da mesa indisponível');
+        return response.json();
+      })
+      .then((data) => setMixer(data.status))
+      .catch((error) => {
+        if (error.name !== 'AbortError') setMixer('unknown');
+      });
+
     fetch('/api/health', { signal: controller.signal, cache: 'no-store' })
       .then((response) => {
         if (!response.ok) throw new Error('Servidor indisponível');
-        return response.json();
-      })
-      .then((data) => {
-        setMixer(data.mixer);
         setServer('online');
       })
       .catch((error) => {
@@ -39,7 +45,12 @@ export default function App() {
       <section className="card" aria-labelledby="status-title">
         <h2 id="status-title">Estado da aplicação</h2>
         <p role="status"><span className={`dot ${server}`} />{status}</p>
-        <p>Mesa XR18: {mixer === 'configured' ? 'endereço configurado (conexão não verificada)' : mixer === 'not_configured' ? 'endereço não configurado' : 'estado desconhecido'}</p>
+        <p>Mesa XR18: {{
+          online: 'respondeu à consulta OSC',
+          unreachable: 'sem resposta à consulta OSC',
+          not_configured: 'endereço não configurado',
+          unknown: 'estado indisponível',
+        }[mixer] || 'verificando'}</p>
       </section>
       <section className="card" aria-labelledby="next-title">
         <h2 id="next-title">Em desenvolvimento</h2>

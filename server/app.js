@@ -1,5 +1,8 @@
 import express from 'express';
+import { fileURLToPath } from 'node:url';
 import { checkMixer, readBus } from './mixer.js';
+
+const distPath = fileURLToPath(new URL('../dist/', import.meta.url));
 
 export function createApp({ mixerHost } = {}) {
   const app = express();
@@ -22,6 +25,15 @@ export function createApp({ mixerHost } = {}) {
     const bus = Number(request.params.bus);
     return response.json({ bus, ...await readBus(mixerHost, bus) });
   });
+
+  app.use('/api', (_request, response) => response.status(404).json({ error: 'Rota não encontrada' }));
+  app.use(express.static(distPath, {
+    setHeaders(response, path) {
+      if (path.endsWith('sw.js') || path.endsWith('index.html')) {
+        response.setHeader('Cache-Control', 'no-cache');
+      }
+    },
+  }));
 
   return app;
 }

@@ -26,7 +26,9 @@ npm test
 npm run build
 ```
 
-Esta é apenas uma base de desenvolvimento: **não há autenticação, criptografia de configuração, PWA ou controle dos retornos implementados**. Não exponha o serviço à internet ou a redes não confiáveis. `npm start` inicia somente a API, em `127.0.0.1:3000` por padrão; a entrega do frontend em produção ainda não foi implementada.
+Esta é apenas uma base de desenvolvimento: **não há autenticação, criptografia de configuração ou controle dos retornos implementados**. Não exponha o serviço à internet ou a redes não confiáveis. Após `npm run build`, `npm start` serve a interface gerada e a API em `127.0.0.1:3000` por padrão.
+
+O frontend inclui uma base PWA com manifesto e aviso offline. O service worker é registrado apenas no build de produção e não armazena respostas da API nem níveis da mesa. A instalação depende do navegador, de HTTPS (ou localhost) e de validar os requisitos de ícones e distribuição em cada plataforma; ainda não foi testada em dispositivos.
 
 **Documento de proposta do MVP**  
 **Versão:** 0.1  

@@ -24,3 +24,13 @@ test('health informa endereço configurado sem afirmar que a mesa está conectad
   const response = await fetch(`http://127.0.0.1:${server.address().port}/api/health`);
   assert.deepEqual(await response.json(), { status: 'ok', mixer: 'configured' });
 });
+
+test('rejeita bus inválido antes de consultar a mesa', async (context) => {
+  const server = createApp().listen(0, '127.0.0.1');
+  context.after(() => new Promise((resolve, reject) => {
+    server.close((error) => error ? reject(error) : resolve());
+  }));
+  await new Promise((resolve) => server.once('listening', resolve));
+  const response = await fetch(`http://127.0.0.1:${server.address().port}/api/buses/7`);
+  assert.equal(response.status, 400);
+});

@@ -1,5 +1,5 @@
 import express from 'express';
-import { checkMixer } from './mixer.js';
+import { checkMixer, readBus } from './mixer.js';
 
 export function createApp({ mixerHost } = {}) {
   const app = express();
@@ -12,6 +12,15 @@ export function createApp({ mixerHost } = {}) {
   app.get('/api/mixer/status', async (_request, response) => {
     response.set('Cache-Control', 'no-store');
     response.json({ status: await checkMixer(mixerHost) });
+  });
+
+  app.get('/api/buses/:bus', async (request, response) => {
+    if (!/^[1-6]$/.test(request.params.bus)) {
+      return response.status(400).json({ error: 'Bus inválido' });
+    }
+    response.set('Cache-Control', 'no-store');
+    const bus = Number(request.params.bus);
+    return response.json({ bus, ...await readBus(mixerHost, bus) });
   });
 
   return app;

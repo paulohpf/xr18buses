@@ -3,6 +3,5 @@ dist/
 .env
 .env.*
 !.env.example
-config/*.json
-config/*.enc
+config/
 *.log

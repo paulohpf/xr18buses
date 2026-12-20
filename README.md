@@ -26,9 +26,20 @@ npm test
 npm run build
 ```
 
-Esta é apenas uma base de desenvolvimento: **não há autenticação, criptografia de configuração ou controle dos retornos implementados**. Não exponha o serviço à internet ou a redes não confiáveis. Após `npm run build`, `npm start` serve a interface gerada e a API em `127.0.0.1:3000` por padrão.
+Esta é apenas uma base de desenvolvimento: **não há autenticação nem controle dos retornos implementados**. Não exponha o serviço à internet ou a redes não confiáveis. Após `npm run build`, `npm start` serve a interface gerada e a API em `127.0.0.1:3000` por padrão.
 
 O frontend inclui uma base PWA com manifesto e aviso offline. O service worker é registrado apenas no build de produção e não armazena respostas da API nem níveis da mesa. A instalação depende do navegador, de HTTPS (ou localhost) e de validar os requisitos de ícones e distribuição em cada plataforma; ainda não foi testada em dispositivos.
+
+### Nomes e buses em arquivo criptografado
+
+Sem configuração adicional, são usados nomes genéricos para os 18 canais e os seis buses são habilitados. Para personalizar:
+
+1. Crie a pasta `config` e copie `config.example.json` para `config/layout.json`. Edite os nomes e, se necessário, defina `"enabled": false` nos buses que não devem aparecer. Itens omitidos mantêm o padrão.
+2. Gere uma chave aleatória de 32 bytes com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` e coloque-a em `XR18_CONFIG_KEY` no `.env` ou no ambiente do serviço. Proteja a saída exibida no terminal.
+3. Execute `npm run config:encrypt -- config/layout.json config/layout.enc`. O comando não sobrescreve arquivos existentes.
+4. Defina `XR18_CONFIG_FILE=config/layout.enc` no `.env` e reinicie o servidor a partir da raiz do projeto.
+
+O arquivo usa AES-256-GCM com autenticação de integridade. Faça backup protegido do arquivo cifrado **e da chave separadamente**: sem a chave não será possível recuperar a configuração. A versão em texto claro também contém os nomes; mantenha-a com acesso restrito ou remova-a de forma segura após criar o arquivo cifrado. A pasta `config` e o `.env` não devem ser enviados ao Git. Se o arquivo ou a chave configurados forem inválidos, o servidor não inicia; ele não substitui silenciosamente a configuração por valores padrão.
 
 **Documento de proposta do MVP**  
 **Versão:** 0.1  

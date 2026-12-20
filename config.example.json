@@ -1,0 +1,10 @@
+{
+  "channels": [
+    { "number": 1, "name": "Voz principal" },
+    { "number": 2, "name": "Violão" }
+  ],
+  "buses": [
+    { "number": 1, "name": "Retorno vocal", "enabled": true },
+    { "number": 2, "name": "Retorno músicos", "enabled": true }
+  ]
+}
